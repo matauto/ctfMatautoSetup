@@ -9,11 +9,12 @@
 
 #global variables
 script_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
+debug=1
 
 print_help(){
     #EOF makes that cat will print  until next EOF
     cat<<EOF
-    ctfBasicSetup.sh [-h] [-p <path>]
+    ctfSetup.sh [-h] [-p <path>]
     CTF tools
     options:
         -h              print help
@@ -29,14 +30,23 @@ validate_input(){
 }
 
 update(){
-    sudo apt update
-    sudo apt full-upgrade -y
+    if ((debug)); then
+        echo "Debug: update..."
+    else
+        sudo apt update
+        sudo apt full-upgrade -y
+    fi
 }
 
 install(){
-    #sudo apt install $1 -y
-    #for testing
-    apt search $1
+    if ((debug)); then
+        #for testing
+        apt search $1
+    else
+        #-y for unmanned apt
+        #sudo apt install $1 -y
+        sudo apt install $1 
+    fi
 }
 
 #parsing parameters
@@ -76,18 +86,27 @@ installBase(){
     install nmap
     install xdd
     install base64
-
-    python3 -m pip install --user pwntools
-    python3 -m pip install --user requests
+    
+    if ((debug)); then
+        echo "Pip install pwntools and requests"
+    else
+        #required from pwntools github, but some installed earlier
+        #install python3 python3-pip python3-dev git libssl-dev libffi-dev build-essential
+        install python3-dev libssl-dev libffi-dev
+        python3 -m pip install --user pwntools
+        python3 -m pip install --user requests
+    fi
 }
 
 installCrypto(){
     echo "Installing crypto..."    
+
 }
 
 installForensic(){
     echo "Installing forensic..."    
     install binwalk
+    install forensic-all
 }
 
 installWeb(){
@@ -103,6 +122,11 @@ installReverse(){
 installBinary(){
     echo "Installing binary..."    
     install checksec
+}
+
+installSteno(){
+    echo "Installing steganography..."    
+    install steghide
 }
 
 installAll(){
